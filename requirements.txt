@@ -1,0 +1,25 @@
+# Pickup Demand Heatmap System - Requirements
+# =============================================
+# Install with: pip install -r requirements.txt
+
+# Core data processing
+pandas>=1.5.0
+numpy>=1.21.0
+
+# Machine learning
+scikit-learn>=1.0.0
+
+# Visualization (required)
+matplotlib>=3.5.0
+
+# Visualization (optional but recommended)
+seaborn>=0.12.0
+plotly>=5.10.0
+
+# Optional: Advanced ML models (uncomment if needed)
+# xgboost>=1.7.0
+# lightgbm>=3.3.0
+
+# Development utilities (optional)
+# jupyter>=1.0.0
+# ipython>=8.0.0

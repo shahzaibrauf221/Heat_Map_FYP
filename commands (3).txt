@@ -1,0 +1,148 @@
+# ============================================
+# PICKUP DEMAND HEATMAP SYSTEM - COMMAND SEQUENCE
+# Project Path: D:\Ali\FYP_HEAT_MAP\FYP
+# ============================================
+
+# Open Command Prompt (cmd) or PowerShell and run these commands
+
+
+# ============================================
+# STEP 0: Navigate to project folder
+# ============================================
+cd D:\Ali\FYP_HEAT_MAP\FYP
+
+
+# ============================================
+# STEP 1: Install dependencies (run once)
+# ============================================
+pip install -r requirements.txt
+
+
+# ============================================
+# STEP 2: Preprocess raw data
+# ============================================
+python data_preprocessing.py --input processed_bookings_fast.csv --output data\cleaned_data.csv
+
+
+# ============================================
+# STEP 3: Create features (aggregate into hourly bins)
+# ============================================
+python feature_engineering.py --input data\cleaned_data.csv --output data\features.csv --bin-minutes 60
+
+
+# ============================================
+# STEP 4: Train a NEW model (first time)
+# ============================================
+python train_model.py --input data\features.csv --output models\demand_model.pkl --train
+
+
+# ============================================
+# STEP 5: Generate predictions
+# ============================================
+python predict.py --model models\demand_model.pkl --input data\features.csv --compare --output data\predictions.csv
+
+
+# ============================================
+# STEP 6: Generate all heatmaps
+# ============================================
+python heatmap_visualization.py --input data\predictions.csv --type all --output-dir heatmaps
+
+
+
+# ################################################################
+# ################################################################
+#                    TRAINING OPTIONS EXPLAINED
+# ################################################################
+# ################################################################
+
+
+# ============================================
+# OPTION A: Train a BRAND NEW model (from scratch)
+# ============================================
+# Use this when: First time training OR want to completely replace the old model
+# What happens: Creates a new model, learns patterns from the data
+
+python train_model.py --input data\features.csv --output models\demand_model.pkl --train
+
+
+# ============================================
+# OPTION B: Load existing model (NO training, just evaluate)
+# ============================================
+# Use this when: You want to check how good the saved model is
+# What happens: Loads model, shows its performance on data, does NOT change anything
+
+python train_model.py --input data\features.csv --load-model models\demand_model.pkl
+
+
+# ============================================
+# OPTION C: RETRAIN model with NEW/MORE data (RECOMMENDED)
+# ============================================
+# Use this when: You have NEW booking data and want to improve the model
+# What happens: Loads old model config, trains fresh on new data, saves updated model
+
+# Step 1: Preprocess NEW raw data
+python data_preprocessing.py --input new_bookings.csv --output data\new_cleaned.csv
+
+# Step 2: Create features from new data
+python feature_engineering.py --input data\new_cleaned.csv --output data\new_features.csv
+
+# Step 3: Retrain with new data (keeps old model unchanged)
+python train_model.py --input data\new_features.csv --load-model models\demand_model.pkl --retrain --output models\updated_model.pkl
+
+
+# ============================================
+# OPTION D: COMBINE old + new data, then retrain
+# ============================================
+# Use this when: You want model to learn from ALL data (old + new combined)
+# What happens: Merges datasets, removes duplicates, trains on everything
+
+python train_model.py --input data\new_features.csv --combine-data data\features.csv --output models\combined_model.pkl --train
+
+
+# ============================================
+# OPTION E: Train with different ML algorithm
+# ============================================
+# Available: random_forest, gradient_boosting, xgboost, lightgbm, ridge
+
+python train_model.py --input data\features.csv --output models\xgb_model.pkl --train --model xgboost
+python train_model.py --input data\features.csv --output models\gb_model.pkl --train --model gradient_boosting
+
+
+
+# ################################################################
+#                    HOW PREDICTION WORKS
+# ################################################################
+
+# The model learns patterns like:
+#   - "Saturday 8PM in Zone 4" → expect ~1.5 pickups
+#   - "Monday 6AM in Zone 18" → expect ~0.2 pickups
+#
+# When predicting:
+#   1. You give it time features (hour, day, zone)
+#   2. Model looks up learned patterns
+#   3. Returns predicted pickup count
+#
+# MORE TRAINING DATA = BETTER PATTERNS = BETTER PREDICTIONS
+
+
+
+# ################################################################
+#                    QUICK REFERENCE
+# ################################################################
+
+# --- Full Pipeline (First Time) ---
+python data_preprocessing.py --input processed_bookings_fast.csv --output data\cleaned_data.csv
+python feature_engineering.py --input data\cleaned_data.csv --output data\features.csv
+python train_model.py --input data\features.csv --output models\demand_model.pkl --train
+python heatmap_visualization.py --input data\features.csv --type all --output-dir heatmaps
+
+# --- Add New Data to Existing Model ---
+python data_preprocessing.py --input NEW_DATA.csv --output data\new_cleaned.csv
+python feature_engineering.py --input data\new_cleaned.csv --output data\new_features.csv
+python train_model.py --input data\new_features.csv --load-model models\demand_model.pkl --retrain --output models\updated_model.pkl
+
+# --- Predict Future Dates ---
+python predict.py --model models\demand_model.pkl --start 2026-02-01 --end 2026-02-07 --output predictions_feb.csv
+
+# --- Generate Specific Heatmap ---
+python heatmap_visualization.py --input data\features.csv --type temporal --output my_heatmap.png
