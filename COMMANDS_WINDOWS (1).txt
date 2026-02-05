@@ -1,0 +1,247 @@
+================================================================================
+TAXI DEMAND PREDICTION SYSTEM - WINDOWS COMMANDS
+================================================================================
+Project Path: D:\Ali\FYP_HEAT_MAP\FYP
+================================================================================
+
+QUICK START (4 COMMANDS TO RUN EVERYTHING)
+================================================================================
+
+Open Command Prompt/PowerShell and run:
+
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+
+# STEP 1: Preprocess raw data
+python data_preprocessing.py --input icabbi_bookings.csv --output data/cleaned_data.csv
+
+# STEP 2: Create ML features
+python feature_engineering.py --input data/cleaned_data.csv --output data/features.csv
+
+# STEP 3: Train the model
+python train_model.py --input data/features.csv --output models/model.pkl --train
+
+# STEP 4: Generate predictions & heatmaps for any future date
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode all
+
+
+================================================================================
+USING YOUR EXISTING MODEL (SKIP TRAINING)
+================================================================================
+
+If you already have models/updated_model.pkl, just run:
+
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+
+# Generate heatmaps for February 2026
+python predict_heatmaps.py --model models/updated_model.pkl --start "2026-02-01" --end "2026-02-28" --mode all
+
+# Generate heatmaps for March 2026
+python predict_heatmaps.py --model models/updated_model.pkl --start "2026-03-01" --end "2026-03-31" --mode all
+
+# Generate heatmaps for entire year 2026
+python predict_heatmaps.py --model models/updated_model.pkl --start "2026-01-01" --end "2026-12-31" --mode all --output-dir heatmaps/year2026
+
+
+================================================================================
+DETAILED COMMAND REFERENCE
+================================================================================
+
+------------------------------------------------------------------------------
+1. DATA PREPROCESSING
+------------------------------------------------------------------------------
+Converts raw iCabbi booking data into cleaned format with zones.
+
+python data_preprocessing.py --input icabbi_bookings.csv --output data/cleaned_data.csv
+
+INPUT:  icabbi_bookings.csv (raw booking data)
+OUTPUT: data/cleaned_data.csv (cleaned with zone_id from postcodes)
+
+------------------------------------------------------------------------------
+2. FEATURE ENGINEERING
+------------------------------------------------------------------------------
+Creates ML features (hour, day, month, cyclical encodings) from cleaned data.
+
+python feature_engineering.py --input data/cleaned_data.csv --output data/features.csv
+
+# With 30-minute bins (more granular)
+python feature_engineering.py --input data/cleaned_data.csv --output data/features.csv --bin-minutes 30
+
+INPUT:  data/cleaned_data.csv
+OUTPUT: data/features.csv (aggregated with pickup_count per time bin per zone)
+
+------------------------------------------------------------------------------
+3. TRAIN MODEL
+------------------------------------------------------------------------------
+Trains ML model to predict pickup demand.
+
+# Train new model
+python train_model.py --input data/features.csv --output models/model.pkl --train
+
+# Train with XGBoost (better accuracy)
+python train_model.py --input data/features.csv --output models/xgb_model.pkl --train --model xgboost
+
+# Retrain existing model with new data
+python train_model.py --input data/features.csv --load-model models/model.pkl --retrain --output models/updated_model.pkl
+
+# Evaluate model on data
+python train_model.py --input data/features.csv --load-model models/model.pkl
+
+INPUT:  data/features.csv
+OUTPUT: models/model.pkl + models/model.json (metadata)
+
+------------------------------------------------------------------------------
+4. GENERATE PREDICTIONS & HEATMAPS (MAIN SCRIPT)
+------------------------------------------------------------------------------
+Uses trained model to predict future demand and create heatmaps.
+
+BASIC USAGE:
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode all
+
+HEATMAP MODES:
+  --mode zone_hour    : Zone × Hour (which zones busy at which hours)
+  --mode day_hour     : Day of Week × Hour (weekly pattern)
+  --mode date_hour    : Date × Hour for one zone (requires --zone)
+  --mode month_hour   : Month × Hour (seasonal pattern)
+  --mode zone_day     : Zone × Day of Week
+  --mode all          : Generate ALL heatmap types
+
+EXAMPLES:
+
+# All heatmaps for February 2026
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode all
+
+# Only Zone × Hour heatmap
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode zone_hour
+
+# Date × Hour for specific zone (NR1)
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode date_hour --zone NR1
+
+# Weekly pattern for zone NR3
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode day_hour --zone NR3
+
+# Specific zones only
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zones "NR1,NR2,NR3,NR4,NR5" --mode all
+
+# Top 20 zones instead of default 15
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --top-zones 20 --mode all
+
+# Custom output directory
+python predict_heatmaps.py --model models/model.pkl --start "2026-03-01" --end "2026-03-31" --mode all --output-dir heatmaps/march2026
+
+OUTPUT:
+  data/predictions.csv           - All predictions in CSV
+  heatmaps/zone_vs_hour.png      - Zone × Hour heatmap
+  heatmaps/day_vs_hour_all.png   - Weekly pattern
+  heatmaps/zone_vs_day.png       - Zone × Day heatmap
+  heatmaps/per_zone/*.png        - Individual zone heatmaps
+
+------------------------------------------------------------------------------
+5. ZONE IDENTIFIER (Optional)
+------------------------------------------------------------------------------
+Creates reference table showing all zones with booking counts.
+
+python zone_identifier.py --input data/cleaned_data.csv --output data/zone_reference_table.csv
+
+------------------------------------------------------------------------------
+6. HISTORICAL HEATMAPS (Optional)
+------------------------------------------------------------------------------
+Visualizes actual historical data (not predictions).
+
+python historical_heatmaps.py --input data/features.csv --mode all --output-dir heatmaps/historical
+
+# For specific zone
+python historical_heatmaps.py --input data/features.csv --zone NR1 --mode monthly --output-dir heatmaps/historical
+
+
+================================================================================
+COMPLETE WORKFLOW EXAMPLES
+================================================================================
+
+EXAMPLE 1: Fresh Start (New Data)
+---------------------------------
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+
+python data_preprocessing.py --input icabbi_bookings.csv --output data/cleaned_data.csv
+python feature_engineering.py --input data/cleaned_data.csv --output data/features.csv
+python train_model.py --input data/features.csv --output models/model.pkl --train
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode all
+
+
+EXAMPLE 2: Use Existing Model for New Predictions
+-------------------------------------------------
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+
+python predict_heatmaps.py --model models/updated_model.pkl --start "2026-04-01" --end "2026-04-30" --mode all --output-dir heatmaps/april2026
+
+
+EXAMPLE 3: Retrain Model with New Booking Data
+----------------------------------------------
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+
+python data_preprocessing.py --input new_bookings.csv --output data/cleaned_new.csv
+python feature_engineering.py --input data/cleaned_new.csv --output data/features_new.csv
+python train_model.py --input data/features_new.csv --load-model models/model.pkl --retrain --output models/model_v2.pkl
+
+
+EXAMPLE 4: Generate Predictions for Specific Week
+-------------------------------------------------
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-10" --end "2026-02-16" --mode all --output-dir heatmaps/week_feb10
+
+
+EXAMPLE 5: Generate All Zone Individual Heatmaps
+------------------------------------------------
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --top-zones 0 --mode all
+
+
+================================================================================
+OUTPUT FILES STRUCTURE
+================================================================================
+
+D:\Ali\FYP_HEAT_MAP\FYP\
+├── data\
+│   ├── cleaned_data.csv          # Preprocessed booking data
+│   ├── features.csv              # ML features
+│   ├── predictions.csv           # Generated predictions
+│   └── zone_reference_table.csv  # Zone lookup
+├── models\
+│   ├── model.pkl                 # Trained model
+│   ├── model.json                # Model metadata
+│   └── updated_model.pkl         # Retrained model
+├── heatmaps\
+│   ├── zone_vs_hour.png          # Zone × Hour
+│   ├── day_vs_hour_all_zones.png # Day × Hour
+│   ├── zone_vs_day.png           # Zone × Day
+│   └── per_zone\
+│       ├── NR1_date_vs_hour.png  # NR1 Date × Hour
+│       ├── NR1_day_vs_hour.png   # NR1 Day × Hour
+│       ├── NR2_date_vs_hour.png
+│       └── ...
+
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+1. "ModuleNotFoundError":
+   venv\Scripts\activate
+   pip install pandas numpy scikit-learn matplotlib
+
+2. "No zones available":
+   - Ensure data/features.csv exists, OR
+   - Specify zones manually: --zones "NR1,NR2,NR3"
+
+3. "Model not found":
+   - Check path: --model models/updated_model.pkl
+   - Use full path: --model "D:\Ali\FYP_HEAT_MAP\FYP\models\updated_model.pkl"
+
+4. "FileNotFoundError":
+   - Make sure you're in the correct directory
+   - cd D:\Ali\FYP_HEAT_MAP\FYP
+
+
+================================================================================

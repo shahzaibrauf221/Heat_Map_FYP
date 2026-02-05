@@ -1,0 +1,354 @@
+================================================================================
+ICABBI TAXI DEMAND PREDICTION SYSTEM - COMPLETE COMMANDS GUIDE
+================================================================================
+Project Path: D:\Ali\FYP_HEAT_MAP\FYP
+Model Files:  D:\Ali\FYP_HEAT_MAP\FYP\models\model.pkl
+              D:\Ali\FYP_HEAT_MAP\FYP\models\model.json
+================================================================================
+
+
+================================================================================
+PART 1: STREAMLIT APP - SETUP & RUN
+================================================================================
+
+------------------------------------------------------------------------------
+STEP 1: INSTALL STREAMLIT (One-Time Only)
+------------------------------------------------------------------------------
+
+Open Command Prompt or PowerShell:
+
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+pip install streamlit
+
+------------------------------------------------------------------------------
+STEP 2: COPY THE STREAMLIT FILE
+------------------------------------------------------------------------------
+
+Copy "streamlit_heatmap_app.py" to your project folder:
+
+    D:\Ali\FYP_HEAT_MAP\FYP\streamlit_heatmap_app.py
+
+Your folder structure should be:
+
+    D:\Ali\FYP_HEAT_MAP\FYP\
+    ├── streamlit_heatmap_app.py    ← PLACE HERE
+    ├── data_preprocessing.py
+    ├── feature_engineering.py
+    ├── train_model.py
+    ├── predict_heatmaps.py
+    ├── historical_heatmaps.py
+    ├── zone_identifier.py
+    ├── models\
+    │   ├── model.pkl               ← YOUR MODEL
+    │   └── model.json
+    └── data\
+        └── features.csv
+
+------------------------------------------------------------------------------
+STEP 3: RUN THE STREAMLIT APP
+------------------------------------------------------------------------------
+
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+streamlit run streamlit_heatmap_app.py
+
+Browser will automatically open at: http://localhost:8501
+
+------------------------------------------------------------------------------
+STEP 4: USING THE APP
+------------------------------------------------------------------------------
+
+The app has a dropdown with ALL 65 zones showing:
+    "NR1 - Norwich City Centre"
+    "NR2 - Norwich - Eaton & Golden Triangle"
+    etc.
+
+1. Set Model Path    → models/model.pkl
+2. Select Zone(s)    → Pick from dropdown (shows Zone ID + Location Name)
+3. Pick Date Range   → Start and end dates
+4. Choose Heatmap    → Zone×Hour, Day×Hour, Date×Hour, Zone×Day, or All
+5. Click Generate    → View heatmap!
+
+------------------------------------------------------------------------------
+STOP THE APP
+------------------------------------------------------------------------------
+
+Press Ctrl+C in terminal to stop.
+
+
+================================================================================
+PART 2: ALL 65 ZONES WITH FULL NAMES
+================================================================================
+
+NORWICH & NORFOLK (NR) - 27 Zones:
+----------------------------------
+NR1  - Norwich City Centre
+NR2  - Norwich - Eaton & Golden Triangle
+NR3  - Norwich - Catton & Mile Cross
+NR4  - Norwich - Earlham & UEA University
+NR5  - Norwich - Costessey & Bowthorpe
+NR6  - Norwich - Hellesdon & Airport Industrial
+NR7  - Norwich - Thorpe St Andrew
+NR8  - Taverham & Drayton
+NR9  - Easton & Honingham
+NR10 - Horsford & Reepham
+NR11 - Aylsham, North Norfolk
+NR12 - Wroxham & Hoveton (Norfolk Broads)
+NR13 - Blofield & Brundall
+NR14 - Poringland & Loddon
+NR15 - Long Stratton & Wymondham South
+NR16 - Wymondham Town
+NR17 - Attleborough
+NR18 - Wymondham & Hethersett
+NR19 - Dereham, Mid Norfolk
+NR20 - Dereham North & Gressenhall
+NR21 - Fakenham, North Norfolk
+NR23 - Wells-next-the-Sea, North Norfolk Coast
+NR24 - Holt, North Norfolk
+NR25 - Sheringham & Cromer Area
+NR27 - Cromer, North Norfolk Coast
+NR28 - North Walsham
+NR29 - Great Yarmouth North & Caister
+NR30 - Great Yarmouth Town Centre
+NR31 - Great Yarmouth South & Gorleston
+NR32 - Lowestoft North, Suffolk
+NR33 - Lowestoft South, Suffolk
+NR34 - Beccles & Bungay, Suffolk
+NR35 - Harleston & Pulham Area
+
+IPSWICH & SUFFOLK (IP) - 9 Zones:
+---------------------------------
+IP18 - Southwold, Suffolk Coast
+IP19 - Halesworth, Suffolk
+IP20 - Harleston, Norfolk/Suffolk Border
+IP21 - Eye, Suffolk
+IP22 - Diss, South Norfolk
+IP24 - Thetford, Norfolk
+IP25 - Watton, Norfolk
+IP26 - Downham Market Area
+IP28 - Mildenhall, Suffolk
+
+KING'S LYNN & PETERBOROUGH (PE) - 7 Zones:
+------------------------------------------
+PE6  - Peterborough North, Market Deeping
+PE30 - King's Lynn Town Centre
+PE31 - Hunstanton & Heacham
+PE32 - King's Lynn East & Gayton
+PE35 - Sandringham & Dersingham
+PE37 - Swaffham, Mid Norfolk
+PE38 - Downham Market
+
+CAMBRIDGE AREA - 2 Zones:
+-------------------------
+CB2  - Cambridge City Centre
+CB8  - Newmarket, Suffolk
+
+LONDON & AIRPORTS - 7 Zones:
+----------------------------
+CR4  - Mitcham, South London
+EC2A - Liverpool Street, City of London
+N1   - Islington, North London
+N44  - North London Area
+SW1P - Westminster, Central London
+W11  - Notting Hill, West London
+TW6  - Heathrow Airport, London
+RH6  - Gatwick Airport, Surrey
+
+OTHER AREAS - 5 Zones:
+----------------------
+CM24 - Stansted Airport, Essex
+CO3  - Colchester West, Essex
+CO10 - Sudbury, Suffolk
+PL45 - Plymouth Area, Devon
+RG12 - Bracknell, Berkshire
+TS19 - Stockton-on-Tees, North East
+
+
+================================================================================
+PART 3: CLI COMMANDS - SPECIFIC ZONE + DATE
+================================================================================
+
+------------------------------------------------------------------------------
+SINGLE ZONE, SINGLE DATE (Date × Hour Heatmap)
+------------------------------------------------------------------------------
+
+# Norwich City Centre for Feb 15, 2026
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-15" --end "2026-02-15" --zone NR1 --mode date_hour
+
+# Great Yarmouth for March 5, 2026
+python predict_heatmaps.py --model models/model.pkl --start "2026-03-05" --end "2026-03-05" --zone NR30 --mode date_hour
+
+# King's Lynn for specific date
+python predict_heatmaps.py --model models/model.pkl --start "2026-01-30" --end "2026-01-30" --zone PE30 --mode date_hour
+
+------------------------------------------------------------------------------
+SINGLE ZONE, DATE RANGE
+------------------------------------------------------------------------------
+
+# Norwich City Centre for one week
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-07" --zone NR1 --mode date_hour
+
+# Dereham for entire February
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zone NR19 --mode date_hour
+
+# Aylsham for Q1 2026
+python predict_heatmaps.py --model models/model.pkl --start "2026-01-01" --end "2026-03-31" --zone NR11 --mode date_hour
+
+------------------------------------------------------------------------------
+SINGLE ZONE, WEEKLY PATTERN (Day × Hour)
+------------------------------------------------------------------------------
+
+# Norwich City Centre weekly pattern
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zone NR1 --mode day_hour
+
+# Great Yarmouth weekly pattern
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zone NR30 --mode day_hour
+
+# Lowestoft weekly pattern
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zone NR32 --mode day_hour
+
+------------------------------------------------------------------------------
+MULTIPLE ZONES
+------------------------------------------------------------------------------
+
+# Norwich city zones only
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zones "NR1,NR2,NR3,NR4,NR5,NR6,NR7" --mode all
+
+# Great Yarmouth & Lowestoft
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zones "NR29,NR30,NR31,NR32,NR33" --mode zone_hour
+
+# King's Lynn area
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zones "PE30,PE31,PE32,PE35,PE37,PE38" --mode all
+
+# IP postcode zones
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zones "IP18,IP19,IP20,IP21,IP22,IP24,IP25" --mode all
+
+------------------------------------------------------------------------------
+SAVE TO CUSTOM FOLDER
+------------------------------------------------------------------------------
+
+# Save with zone name
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zone NR1 --mode all --output-dir heatmaps/NR1_Norwich_Feb2026
+
+# Save with date
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-15" --end "2026-02-15" --zone NR30 --mode all --output-dir heatmaps/2026-02-15_GreatYarmouth
+
+
+================================================================================
+PART 4: FULL PIPELINE (DATA → MODEL → HEATMAPS)
+================================================================================
+
+------------------------------------------------------------------------------
+QUICK START (4 COMMANDS)
+------------------------------------------------------------------------------
+
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+
+# Step 1: Preprocess raw data
+python data_preprocessing.py --input icabbi_bookings.csv --output data/cleaned_data.csv
+
+# Step 2: Create ML features
+python feature_engineering.py --input data/cleaned_data.csv --output data/features.csv
+
+# Step 3: Train the model
+python train_model.py --input data/features.csv --output models/model.pkl --train
+
+# Step 4: Generate heatmaps
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode all
+
+------------------------------------------------------------------------------
+USE EXISTING MODEL
+------------------------------------------------------------------------------
+
+cd D:\Ali\FYP_HEAT_MAP\FYP
+venv\Scripts\activate
+
+# February 2026
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --mode all
+
+# March 2026
+python predict_heatmaps.py --model models/model.pkl --start "2026-03-01" --end "2026-03-31" --mode all
+
+# Full year
+python predict_heatmaps.py --model models/model.pkl --start "2026-01-01" --end "2026-12-31" --mode all --output-dir heatmaps/year2026
+
+
+================================================================================
+PART 5: HEATMAP MODES
+================================================================================
+
+--mode zone_hour    → Zone × Hour (zones compared by hour)
+--mode day_hour     → Day × Hour (weekly pattern Mon-Sun)
+--mode date_hour    → Date × Hour for single zone (requires --zone)
+--mode zone_day     → Zone × Day of Week
+--mode month_hour   → Month × Hour (seasonal)
+--mode all          → Generate ALL types
+
+
+================================================================================
+PART 6: REAL-WORLD EXAMPLES
+================================================================================
+
+EXAMPLE 1: "Norwich City Centre demand on Valentine's Day"
+----------------------------------------------------------
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-14" --end "2026-02-14" --zone NR1 --mode date_hour --output-dir heatmaps/valentines_NR1
+
+EXAMPLE 2: "Compare all Great Yarmouth zones for summer"
+--------------------------------------------------------
+python predict_heatmaps.py --model models/model.pkl --start "2026-07-01" --end "2026-08-31" --zones "NR29,NR30,NR31" --mode all --output-dir heatmaps/yarmouth_summer
+
+EXAMPLE 3: "King's Lynn weekly pattern"
+---------------------------------------
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zone PE30 --mode day_hour
+
+EXAMPLE 4: "Airport zones comparison"
+-------------------------------------
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --zones "TW6,RH6,CM24" --mode zone_hour --output-dir heatmaps/airports
+
+EXAMPLE 5: "Top 20 busiest zones"
+---------------------------------
+python predict_heatmaps.py --model models/model.pkl --start "2026-02-01" --end "2026-02-28" --top-zones 20 --mode zone_hour
+
+
+================================================================================
+PART 7: QUICK REFERENCE CARD
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ RUN STREAMLIT:                                                              │
+│ streamlit run streamlit_heatmap_app.py                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ SINGLE ZONE + DATE:                                                         │
+│ python predict_heatmaps.py --model models/model.pkl \                       │
+│        --start "YYYY-MM-DD" --end "YYYY-MM-DD" --zone NR1 --mode date_hour  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ MULTIPLE ZONES:                                                             │
+│ python predict_heatmaps.py --model models/model.pkl \                       │
+│        --start "YYYY-MM-DD" --end "YYYY-MM-DD" --zones "NR1,NR2" --mode all │
+├─────────────────────────────────────────────────────────────────────────────┤
+│ WEEKLY PATTERN:                                                             │
+│ python predict_heatmaps.py --model models/model.pkl \                       │
+│        --start "YYYY-MM-DD" --end "YYYY-MM-DD" --zone NR1 --mode day_hour   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+PART 8: TROUBLESHOOTING
+================================================================================
+
+PROBLEM: "streamlit is not recognized"
+SOLUTION: venv\Scripts\activate && pip install streamlit
+
+PROBLEM: "ModuleNotFoundError"
+SOLUTION: pip install pandas numpy scikit-learn matplotlib seaborn
+
+PROBLEM: "Model not found"
+SOLUTION: Check path → models/model.pkl
+
+PROBLEM: App blank/error
+SOLUTION: Check terminal for errors, verify model path, refresh browser (F5)
+
+
+================================================================================
